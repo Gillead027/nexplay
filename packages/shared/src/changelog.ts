@@ -220,6 +220,15 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
       'O contorno azul de foco só aparece quando você navega com a tecla Tab.',
     ],
   },
+  {
+    id: '2026-10-22-nexmusic-de-volta',
+    date: '2026-10-22',
+    title: 'O NexMusic voltou a tocar',
+    items: [
+      'O bot de música NexMusic parou de tocar por um tempo, porque o YouTube passou a recusar a conexão dele.',
+      'Já está resolvido: o NexMusic voltou a funcionar em todos os servidores. É só entrar num canal de voz e pedir a música como antes.',
+    ],
+  },
 ];
 
 export const UPDATES_CHANNEL_NAME = 'atualizações';
