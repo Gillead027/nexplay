@@ -146,7 +146,10 @@ export class YtDlpClient {
         }
         finish();
       });
-    }).finally(cookies.cleanup);
+    }).then(
+      (output) => { cookies.cleanup(true); return output; },
+      (error: unknown) => { cookies.cleanup(); throw error; },
+    );
   }
 
   async searchMetadata(query: string): Promise<YtDlpMetadata[]> {

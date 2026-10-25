@@ -24,6 +24,8 @@ COPY apps/music-bot/package.json apps/music-bot/package.json
 RUN npm ci --omit=dev --workspace @nexplay/shared --workspace @sausixudos/music-bot --include-workspace-root && npm cache clean --force
 COPY --from=build /app/packages/shared/dist packages/shared/dist
 COPY --from=build /app/apps/music-bot/dist apps/music-bot/dist
+# Pasta do volume music_bot_state: precisa nascer do usuário node para o bot conseguir gravar nela.
+RUN mkdir -p /app/state && chown node:node /app/state
 USER node
 EXPOSE 4100
 CMD ["node", "apps/music-bot/dist/index.js"]

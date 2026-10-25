@@ -8,6 +8,7 @@ import { MusicProviderRegistry } from './musicProvider.js';
 import { YouTubeProvider } from './youtubeProvider.js';
 import { SpotifyProvider } from './spotifyProvider.js';
 import { YtDlpClient } from './ytDlpClient.js';
+import { configureYtDlpCookieState } from './ytDlpOptions.js';
 
 const log: MusicLog = (event, context) => {
   const fields = Object.entries(context)
@@ -16,6 +17,7 @@ const log: MusicLog = (event, context) => {
   console.log(`[MUSIC] ${event}${fields ? ` ${fields}` : ''}`);
 };
 
+configureYtDlpCookieState(config.YTDLP_COOKIES_STATE_DIR);
 const ytDlpClient = new YtDlpClient(config.YTDLP_PATH, config.YTDLP_COOKIES_PATH, config.YTDLP_PROXY_URL);
 const youtubeProvider = new YouTubeProvider(ytDlpClient);
 const providers = new MusicProviderRegistry([

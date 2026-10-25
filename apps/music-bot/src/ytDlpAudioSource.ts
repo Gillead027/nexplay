@@ -176,6 +176,7 @@ export class YtDlpAudioSource {
     })();
 
     const scheduler = new DriftFreeFrameScheduler(TEST_AUDIO_FRAME_DURATION_MS);
+    let ytdlpSucceeded = false;
     try {
       if (!(await jitterBuffer.waitForPrebuffer(signal))) return 'stopped';
 
@@ -203,6 +204,7 @@ export class YtDlpAudioSource {
 
       await producer;
       const [ffmpegCode, ytdlpCode] = await Promise.all([ffmpegExit, ytdlpExit]);
+      ytdlpSucceeded = ytdlpCode === 0;
       if (signal.aborted) return 'stopped';
       if (ytdlpCode !== 0) throw ytDlpError(ytdlpErr);
       if (ffmpegCode !== 0) throw new Error(`FFmpeg encerrou com código ${ffmpegCode}${ffmpegErr.trim() ? `: ${ffmpegErr.trim()}` : ''}`);
@@ -214,7 +216,7 @@ export class YtDlpAudioSource {
       this.ytdlp = null;
       this.ffmpeg = null;
       this.resume();
-      cookies.cleanup();
+      cookies.cleanup(ytdlpSucceeded);
     }
   }
 }

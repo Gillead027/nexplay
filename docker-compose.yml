@@ -128,10 +128,13 @@ services:
       YTDLP_PLUGIN_DIR: /app/.tools/yt-dlp-plugins
       YTDLP_POT_BASE_URL: http://pot-provider:4416
       YTDLP_COOKIES_PATH: "${YTDLP_COOKIES_PATH:-}"
+      YTDLP_COOKIES_STATE_DIR: /app/state
       YTDLP_PROXY_URL: "${YTDLP_PROXY_URL:-}"
       MUSIC_DJ_USER_IDS: "${MUSIC_DJ_USER_IDS:-}"
     volumes:
       - ./secrets:/run/music-secrets:ro
+      # Cópia dos cookies do YouTube que o próprio bot vai renovando (ver apps/music-bot/src/ytDlpOptions.ts).
+      - music_bot_state:/app/state
     restart: unless-stopped
     deploy:
       resources:
@@ -239,3 +242,4 @@ volumes:
     name: sausixudos_api_data
   minio_data:
     name: sausixudos_minio_data
+  music_bot_state:

@@ -15,6 +15,9 @@ const envSchema = z.object({
   YTDLP_PLUGIN_DIR: z.string().min(1).default(defaultYtDlpPluginDir),
   YTDLP_POT_BASE_URL: z.string().url().default('http://127.0.0.1:4416'),
   YTDLP_COOKIES_PATH: z.string().default(''),
+  // Pasta gravável onde fica a cópia dos cookies que o YouTube vai renovando (ver ytDlpOptions.ts).
+  // Vazio = pasta temporária do sistema, que se perde quando o processo reinicia.
+  YTDLP_COOKIES_STATE_DIR: z.string().default(''),
   // Proxy residencial/móvel opcional pro tráfego do yt-dlp (não afeta LiveKit
   // nem o resto do app) — contorna o YouTube tratando o IP de datacenter da
   // VPS como suspeito, algo que cookies sozinhos não resolvem de forma
