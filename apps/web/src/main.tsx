@@ -8,6 +8,7 @@ import { bootAppearancePrefs } from './appearancePrefs';
 import { migrateLegacyStorageKeys } from './legacyStorageMigration';
 import { installRangeFill } from './rangeFill';
 import { native } from './native';
+import { installServerWatch } from './serverWatch';
 import { extractDeepLinkInvite, extractInviteCode, PENDING_INVITE_EVENT, savePendingInvite } from './pendingInvite';
 import './styles.css';
 import './design.css';
@@ -44,6 +45,7 @@ bootTheme();
 bootDensity();
 bootAppearancePrefs();
 installRangeFill();
+installServerWatch();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

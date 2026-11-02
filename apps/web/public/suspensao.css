@@ -1,0 +1,51 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 56px 24px 40px;
+  background: radial-gradient(circle at 50% 30%, #0d1c3f 0%, #08112a 46%, #050915 100%);
+  color: #dfe9ff; font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}
+main { width: 100%; max-width: 520px; text-align: center; }
+
+.scene { position: relative; width: 132px; height: 132px; margin: 0 auto 30px; animation: breathe 5s ease-in-out infinite; }
+.scene img { display: block; width: 100%; height: 100%; border-radius: 25%; filter: saturate(.55) brightness(.8); box-shadow: 0 0 44px rgba(31, 107, 255, .32); }
+.z { position: absolute; right: -8px; top: 6px; color: #2ee6f0; font-weight: 700; opacity: 0; animation: float 4.2s ease-out infinite; }
+.z1 { font-size: 15px; }
+.z2 { font-size: 21px; animation-delay: 1.4s; }
+.z3 { font-size: 28px; animation-delay: 2.8s; }
+
+h1 { margin: 0 0 14px; font-size: clamp(28px, 6vw, 38px); font-weight: 700; line-height: 1.15; color: #fff; text-wrap: balance; }
+.lead { margin: 0 auto; max-width: 46ch; font-size: 16px; line-height: 1.55; color: #a9bbe2; text-wrap: pretty; }
+
+.date {
+  display: flex; flex-direction: column; gap: 4px; margin: 28px auto; padding: 18px 22px; max-width: 340px;
+  border: 1px solid #1d3263; border-radius: 12px; background: rgba(13, 28, 63, .6);
+}
+.date[hidden] { display: none; }
+.date-label { font-size: 13px; color: #8fa6d6; }
+.date strong { font-size: 26px; font-weight: 700; color: #2ee6f0; }
+.date-left { min-height: 19px; font-size: 13px; font-variant-numeric: tabular-nums; color: #8fa6d6; }
+
+.note { margin: 0 auto; max-width: 42ch; font-size: 14px; line-height: 1.5; color: #8fa6d6; text-wrap: pretty; }
+
+/* Só aparece no app: a janela dele não tem moldura, então os botões de janela moram aqui. */
+.titlebar { position: fixed; inset: 0 0 auto; display: flex; justify-content: flex-end; height: 32px; -webkit-app-region: drag; }
+.titlebar[hidden] { display: none; }
+.titlebar button { width: 46px; border: 0; background: none; color: #a9bbe2; cursor: pointer; -webkit-app-region: no-drag; }
+.titlebar button:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.titlebar button[data-action='close']:hover { background: #d9333f; }
+.titlebar svg { display: block; width: 12px; height: 12px; margin: auto; fill: none; stroke: currentColor; stroke-width: 1; }
+
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+@keyframes float {
+  0% { opacity: 0; transform: translate(0, 0); }
+  20% { opacity: .9; }
+  100% { opacity: 0; transform: translate(26px, -46px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene { animation: none; }
+  .z { animation: none; opacity: .8; }
+  .z1 { transform: translate(4px, 6px); }
+  .z2 { transform: translate(14px, -10px); }
+  .z3 { transform: translate(26px, -32px); }
+}

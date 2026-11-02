@@ -8,6 +8,7 @@ import {
   ipcMain,
   Menu,
   nativeImage,
+  net,
   safeStorage,
   screen,
   session,
@@ -807,7 +808,52 @@ function deliverDeepLink(link: string): void {
   pendingDeepLink = link;
 }
 
-let hiddenLoadRetries = 0;
+// Servidor fora do ar: a janela mostra a tela guardada no próprio app (a mesma do site, copiada no build) e fica
+// perguntando ao servidor até ele responder. Servidor que some sem recusar a conexão faz o Chromium esperar muito antes
+// de desistir, por isso o limite de carregamento.
+const SERVER_LOAD_TIMEOUT_MS = 15_000;
+const SERVER_CHECK_EVERY_MS = 30_000;
+let showingOfflineScreen = false;
+let serverCheckTimer: NodeJS.Timeout | null = null;
+let serverLoadTimer: NodeJS.Timeout | null = null;
+
+function clearServerLoadTimer(): void {
+  if (serverLoadTimer) clearTimeout(serverLoadTimer);
+  serverLoadTimer = null;
+}
+
+function loadApp(window: BrowserWindow, appUrl: URL): void {
+  clearServerLoadTimer();
+  serverLoadTimer = setTimeout(() => {
+    debugLog('servidor não respondeu a tempo');
+    if (!window.isDestroyed()) showOfflineScreen(window, appUrl);
+  }, SERVER_LOAD_TIMEOUT_MS);
+  void window.loadURL(appUrl.toString());
+}
+
+function showOfflineScreen(window: BrowserWindow, appUrl: URL): void {
+  clearServerLoadTimer();
+  if (showingOfflineScreen) return;
+  showingOfflineScreen = true;
+  void window.loadFile(path.join(__dirname, 'suspensao/suspensao.html'));
+  serverCheckTimer = setInterval(() => {
+    net
+      .fetch(new URL('/api/health', appUrl).toString(), { cache: 'no-store', signal: AbortSignal.timeout(10_000) })
+      .then((response) => {
+        if (!response.ok || window.isDestroyed()) return;
+        debugLog('servidor voltou');
+        if (serverCheckTimer) clearInterval(serverCheckTimer);
+        serverCheckTimer = null;
+        showingOfflineScreen = false;
+        loadApp(window, appUrl);
+      })
+      .catch(() => {});
+  }, SERVER_CHECK_EVERY_MS);
+  window.once('closed', () => {
+    if (serverCheckTimer) clearInterval(serverCheckTimer);
+    serverCheckTimer = null;
+  });
+}
 
 // Estado da janela (tamanho/posição/maximizado), para reabrir como foi deixado.
 const windowStateFile = (): string => path.join(app.getPath('userData'), 'window-state.json');
@@ -945,30 +991,20 @@ function createMainWindow(appUrl: URL): BrowserWindow {
       if (!window.isDestroyed() && !hiddenToTray) window.show();
     }, splashRemainingMs());
   });
-  window.webContents.on('did-fail-load', (_event, errorCode, errorDescription) => {
-    debugLog(`did-fail-load errorCode=${errorCode} description=${errorDescription}`);
-    if (errorCode === -3) return;
-    // Aberto sozinho pelo Windows a rede pode ainda não ter subido: tenta de novo em silêncio, sem janela de erro.
-    if (shouldStartHidden(process.argv, desktopSettings, tray !== null) && !window.isVisible() && hiddenLoadRetries < 12) {
-      hiddenLoadRetries += 1;
-      setTimeout(() => {
-        if (!window.isDestroyed()) void window.loadURL(appUrl.toString());
-      }, 10_000);
-      return;
-    }
-    closeSplash(true);
-    void dialog.showMessageBox(window, {
-      type: 'error',
-      title: 'NexPlay indisponível',
-      message: 'Não foi possível abrir o servidor.',
-      detail: `${appUrl.origin}\n${errorDescription}`,
-    });
+  window.webContents.on('did-fail-load', (_event, errorCode, errorDescription, _validatedUrl, isMainFrame) => {
+    debugLog(`did-fail-load errorCode=${errorCode} description=${errorDescription} isMainFrame=${isMainFrame}`);
+    if (errorCode === -3 || !isMainFrame) return;
+    // Aberto sozinho pelo Windows a rede pode ainda não ter subido: a tela fica pronta, escondida, e o app entra sozinho
+    // quando o servidor responder.
+    showOfflineScreen(window, appUrl);
   });
+  window.webContents.on('did-navigate', () => clearServerLoadTimer());
   window.webContents.on('did-start-loading', () => {
     rendererReady = false;
   });
   window.webContents.on('did-finish-load', () => {
     debugLog('did-finish-load');
+    if (showingOfflineScreen) return;
     rendererReady = true;
     if (pendingDeepLink) {
       window.webContents.send('deep-link', pendingDeepLink);
@@ -1019,7 +1055,8 @@ function createMainWindow(appUrl: URL): BrowserWindow {
   }, 8_000);
   window.once('show', () => clearTimeout(forceShowTimer));
   window.once('closed', () => clearTimeout(forceShowTimer));
-  void window.loadURL(appUrl.toString());
+  window.once('closed', clearServerLoadTimer);
+  loadApp(window, appUrl);
   return window;
 }
 

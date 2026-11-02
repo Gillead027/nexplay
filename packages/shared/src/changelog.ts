@@ -229,6 +229,17 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
       'Já está resolvido: o NexMusic voltou a funcionar em todos os servidores. É só entrar num canal de voz e pedir a música como antes.',
     ],
   },
+  {
+    id: '2026-11-02-suspensao-ate-23-de-novembro',
+    date: '2026-11-02',
+    title: '😴 O NexPlay vai dormir até 23 de novembro',
+    items: [
+      'Aviso sério em tom nada sério: o cofrinho secou, a conta do servidor venceu e o NexPlay vai ser suspenso a qualquer momento. Voz, mensagens, NexMusic: dorme tudo junto.',
+      'Dia 23 de novembro volta tudo ao normal. Até lá, quem abrir o NexPlay vai dar de cara com uma telinha avisando isso. Não é bug, não é vírus e você não foi banido.',
+      'Se o aplicativo pedir para atualizar nas próximas horas, pode aceitar. Fora isso, não precisa fazer nada: no dia 23 é só abrir de novo.',
+      'Até lá, sugerimos uma tecnologia antiga e pouco explorada chamada "ligar para os amigos". Dizem que também funciona. Bebam água e até dia 23!',
+    ],
+  },
 ];
 
 export const UPDATES_CHANNEL_NAME = 'atualizações';

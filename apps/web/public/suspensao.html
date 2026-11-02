@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#050915" />
+  <title>NexPlay volta dia 23 de novembro</title>
+  <!-- Caminhos relativos de propósito: esta tela abre em qualquer endereço do site (service worker) e direto do disco (app). -->
+  <link rel="stylesheet" href="suspensao.css" />
+</head>
+<body>
+  <div class="titlebar" id="titlebar" hidden>
+    <button type="button" data-action="minimize" aria-label="Minimizar"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" /></svg></button>
+    <button type="button" data-action="toggle-maximize" aria-label="Maximizar"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="2.5" width="7" height="7" /></svg></button>
+    <button type="button" data-action="close" aria-label="Fechar"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" /></svg></button>
+  </div>
+
+  <main>
+    <div class="scene" aria-hidden="true">
+      <span class="z z1">z</span><span class="z z2">z</span><span class="z z3">Z</span>
+      <img src="logo-320.png" alt="" width="132" height="132" />
+    </div>
+
+    <h1 id="title">O NexPlay foi dormir</h1>
+    <p class="lead" id="lead">O cofrinho secou, a conta do servidor venceu e ele entrou em hibernação até a verba voltar. Não é bug, não é vírus e você não foi banido.</p>
+
+    <div class="date" id="date">
+      <span class="date-label">Voltamos ao normal em</span>
+      <strong>23 de novembro</strong>
+      <span class="date-left" id="left"></span>
+    </div>
+
+    <p class="note" id="note">Não precisa reinstalar nem fazer nada. É só abrir o NexPlay de novo no dia 23.</p>
+  </main>
+
+  <script src="suspensao.js"></script>
+</body>
+</html>
