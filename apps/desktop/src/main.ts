@@ -420,6 +420,20 @@ async function chooseCaptureSource(sources: DesktopCapturerSource[]): Promise<Ca
 
 function installSessionSecurity(appUrl: URL): void {
   const appOrigin = appUrl.origin;
+  // O túnel gratuito mostra um aviso intermediário que não é a interface do
+  // NexPlay. Identificamos o cliente somente nas requisições ao próprio app,
+  // mantendo a política de segurança e as demais origens intactas.
+  if (appUrl.hostname.endsWith('.ngrok-free.dev')) {
+    session.defaultSession.webRequest.onBeforeSendHeaders(
+      { urls: [appOrigin + '/*'] },
+      (details, callback) => callback({
+        requestHeaders: {
+          ...details.requestHeaders,
+          'ngrok-skip-browser-warning': 'nexplay-desktop',
+        },
+      }),
+    );
+  }
   const websocketOrigin = `${appUrl.protocol === 'https:' ? 'wss:' : 'ws:'}//${appUrl.host}`;
   const developmentConnections = app.isPackaged
     ? ''
