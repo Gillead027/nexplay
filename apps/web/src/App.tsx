@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { PublicConfig, UserSession } from '@nexplay/shared';
 import { api } from './api';
+import { sessionBootFailure } from './apiTransport';
 import { disconnectRealtime } from './realtime';
 import { onSessionExpired } from './sessionExpiry';
 import { EntryScreen } from './components/EntryScreen';
@@ -50,8 +51,8 @@ export function App() {
       .then(({ user }) => {
         if (active) void loadAuthenticatedApp(user);
       })
-      .catch(() => {
-        if (active) setState({ status: 'signed-out' });
+      .catch((error: unknown) => {
+        if (active) setState(sessionBootFailure(error));
       });
     return () => {
       active = false;

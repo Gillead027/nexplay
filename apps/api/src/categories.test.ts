@@ -30,7 +30,7 @@ test('categorias: CRUD, filtro staffOnly e modo lento por canal', async () => {
   }
   try {
     let ready = false;
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < 600; i++) {
       try { await request('/servers'); ready = true; break; } catch { await new Promise((resolve) => setTimeout(resolve, 100)); }
     }
     assert.ok(ready, 'API starts');

@@ -33,8 +33,9 @@
   // (a prévia aberta de propósito) recarregar só traria esta mesma tela.
   if (location.protocol === 'file:' || /\/suspensao\.html$/.test(location.pathname)) return;
   setInterval(function () {
-    fetch('/api/health', { cache: 'no-store' })
-      .then(function (response) { if (response.ok) location.reload(); })
+    fetch('/api/health', { cache: 'no-store', headers: { 'ngrok-skip-browser-warning': '1' }, signal: AbortSignal.timeout(10000) })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (body) { if (body && body.status === 'ok') location.reload(); })
       .catch(function () {});
   }, CHECK_EVERY_MS);
 })();

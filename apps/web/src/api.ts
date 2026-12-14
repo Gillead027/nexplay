@@ -45,84 +45,8 @@ import type {
   VoiceChannel,
 } from '@nexplay/shared';
 
-import { reportSessionExpired } from './sessionExpiry';
-
-interface ApiErrorBody {
-  error?: string;
-}
-
-// 401 fora de /api/auth/ é sempre "sessão ausente ou expirada" (requireSession).
-// Dentro de /api/auth/ o mesmo 401 significa outra coisa — senha errada no
-// login, convite inválido no cadastro, senha atual errada na troca — e não
-// pode derrubar quem ainda está logado.
-function reportIfSessionRejected(path: string, status: number): void {
-  if (status === 401 && !path.startsWith('/api/auth/')) reportSessionExpired();
-}
-
-// fetch só rejeita (TypeError) quando não chegou ao servidor: sem internet, servidor fora do ar.
-// A mensagem original do navegador é em inglês e não diz o que fazer.
-// Erro de quem não chegou ao servidor: as telas de mensagem usam o tipo pra oferecer "Tentar de novo".
-export class NetworkError extends Error {}
-
-export const NETWORK_ERROR_MESSAGE = 'Sem conexão com o servidor. Verifique sua internet e tente de novo.';
-
-async function networkFetch(input: string, init?: RequestInit): Promise<Response> {
-  try {
-    return await fetch(input, init);
-  } catch (error) {
-    if (error instanceof TypeError) throw new NetworkError(NETWORK_ERROR_MESSAGE);
-    throw error;
-  }
-}
-
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await networkFetch(path, {
-    credentials: 'include',
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options?.headers,
-    },
-  });
-
-  if (!response.ok) {
-    reportIfSessionRejected(path, response.status);
-    const body = (await response.json().catch(() => ({}))) as ApiErrorBody;
-    throw new Error(body.error || `Falha na requisição (${response.status}).`);
-  }
-
-  if (response.status === 204) return undefined as T;
-  return response.json() as Promise<T>;
-}
-
-// Não reaproveita request(): FormData precisa que o navegador defina o
-// Content-Type sozinho (com o boundary do multipart) — forçar
-// 'application/json', como o helper acima faz, quebraria o upload.
-async function uploadFile<T>(path: string, file: File): Promise<T> {
-  const body = new FormData();
-  body.append('file', file);
-  const response = await networkFetch(path, { method: 'POST', credentials: 'include', body });
-  if (!response.ok) {
-    reportIfSessionRejected(path, response.status);
-    const responseBody = (await response.json().catch(() => ({}))) as ApiErrorBody;
-    throw new Error(responseBody.error || `Falha no envio do arquivo (${response.status}).`);
-  }
-  return response.json() as Promise<T>;
-}
-
-// Igual uploadFile, mas pra verificação manual de identidade (documento + selfie num só envio).
-async function uploadTwoFiles<T>(path: string, fields: { document: File; selfie: File }): Promise<T> {
-  const body = new FormData();
-  body.append('document', fields.document);
-  body.append('selfie', fields.selfie);
-  const response = await networkFetch(path, { method: 'POST', credentials: 'include', body });
-  if (!response.ok) {
-    reportIfSessionRejected(path, response.status);
-    const responseBody = (await response.json().catch(() => ({}))) as ApiErrorBody;
-    throw new Error(responseBody.error || `Falha no envio dos arquivos (${response.status}).`);
-  }
-  return response.json() as Promise<T>;
-}
+import { request, uploadFile, uploadTwoFiles } from './apiTransport';
+export { NetworkError, NETWORK_ERROR_MESSAGE } from './apiTransport';
 
 const s = (serverId: string) => `/api/servers/${encodeURIComponent(serverId)}`;
 

@@ -25,7 +25,7 @@ export function FailedMessages<T extends FailedSendView>({
         <div className="failed-message" role="alert" key={item.id}>
           <p className="failed-message-text">{item.text}</p>
           <div className="failed-message-actions">
-            <span>Não enviada: sem conexão com o servidor.</span>
+            <span>Envio não confirmado. Confira a conversa antes de tentar novamente.</span>
             <button type="button" onClick={() => onRetry(item)} disabled={retryingId !== null}>
               {retryingId === item.id ? 'Enviando…' : 'Tentar de novo'}
             </button>

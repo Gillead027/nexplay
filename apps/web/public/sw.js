@@ -1,7 +1,7 @@
 // Service worker do NexPlay. Faz uma coisa só: quando o servidor não responde a uma abertura de página, entrega a tela
 // /suspensao.html guardada no aparelho (o site mora no mesmo servidor, então sem isso a pessoa veria o erro do navegador).
 // Com o servidor no ar tudo segue direto para a rede: nada do app é guardado aqui, então nunca há versão velha presa.
-const CACHE = 'nexplay-suspensao-v1';
+const CACHE = 'nexplay-suspensao-v2';
 const SCREEN = ['suspensao.html', 'suspensao.css', 'suspensao.js', 'logo-320.png'];
 // Servidor que some sem responder faz o navegador esperar dezenas de segundos antes de desistir.
 const NAVIGATION_TIMEOUT_MS = 10000;
@@ -14,7 +14,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('nexplay-suspensao-') && key !== CACHE).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   );
 });
