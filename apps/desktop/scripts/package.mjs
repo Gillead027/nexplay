@@ -64,7 +64,7 @@ await writeFile(
 
 const require = createRequire(import.meta.url);
 const builderCli = require.resolve('electron-builder/out/cli/cli.js');
-const builder = spawnSync(process.execPath, [builderCli, '--win', '--x64'], {
+const builder = spawnSync(process.execPath, [builderCli, '--win', '--x64', '--publish', 'never'], {
   cwd: desktopDirectory,
   stdio: 'inherit',
 });
