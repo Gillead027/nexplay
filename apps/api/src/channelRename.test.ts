@@ -30,7 +30,7 @@ test('rename channels: persistence, validation, permissions and server isolation
   }
   try {
     let ready = false;
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < 600; i++) {
       try { await request('/servers'); ready = true; break; } catch { await new Promise((resolve) => setTimeout(resolve, 100)); }
     }
     assert.ok(ready, 'API starts');

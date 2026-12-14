@@ -69,6 +69,9 @@ O fluxo do GitHub confere tipos, testes, compilação, restauração de exemplo 
 inicialização real do Electron em um perfil isolado. Usa somente máquinas
 padrão para o repositório público, sem guardar artefatos ou cache; os trabalhos
 são desativados caso o repositório passe a ser privado.
+As integrações aguardam até um minuto pela API temporária: a máquina Windows
+do GitHub inicia mais lentamente que o PC local. As verificações de comportamento
+e acesso continuam iguais; o prazo apenas evita reprovar um início ainda em curso.
 
 O frontend pode ser atualizado copiando primeiro os novos arquivos com hash e
 trocando a página inicial atomicamente. Os arquivos anteriores devem permanecer
