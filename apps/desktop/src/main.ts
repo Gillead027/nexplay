@@ -826,47 +826,74 @@ function deliverDeepLink(link: string): void {
 // perguntando ao servidor até ele responder. Servidor que some sem recusar a conexão faz o Chromium esperar muito antes
 // de desistir, por isso o limite de carregamento.
 const SERVER_LOAD_TIMEOUT_MS = 15_000;
-const SERVER_CHECK_EVERY_MS = 30_000;
+const SERVER_CHECK_EVERY_MS = 5_000;
+const SERVER_PROBE_TIMEOUT_MS = 3_000;
 let showingOfflineScreen = false;
 let serverCheckTimer: NodeJS.Timeout | null = null;
 let serverLoadTimer: NodeJS.Timeout | null = null;
+let serverLoadGeneration = 0;
 
 function clearServerLoadTimer(): void {
   if (serverLoadTimer) clearTimeout(serverLoadTimer);
   serverLoadTimer = null;
 }
 
+async function isAppServerReady(appUrl: URL): Promise<boolean> {
+  try {
+    const response = await net.fetch(new URL('/api/health', appUrl).toString(), {
+      cache: 'no-store',
+      headers: appUrl.hostname.endsWith('.ngrok-free.dev')
+        ? { 'ngrok-skip-browser-warning': 'nexplay-desktop' }
+        : {},
+      signal: AbortSignal.timeout(SERVER_PROBE_TIMEOUT_MS),
+    });
+    if (!response.ok) return false;
+    const body: unknown = await response.json();
+    return typeof body === 'object' && body !== null && 'status' in body && body.status === 'ok';
+  } catch {
+    return false;
+  }
+}
+
 function loadApp(window: BrowserWindow, appUrl: URL): void {
   clearServerLoadTimer();
-  serverLoadTimer = setTimeout(() => {
-    debugLog('servidor não respondeu a tempo');
-    if (!window.isDestroyed()) showOfflineScreen(window, appUrl);
-  }, SERVER_LOAD_TIMEOUT_MS);
-  void window.loadURL(appUrl.toString());
+  const generation = ++serverLoadGeneration;
+  void (async () => {
+    const ready = await isAppServerReady(appUrl);
+    if (window.isDestroyed() || generation !== serverLoadGeneration) return;
+    if (!ready) {
+      debugLog('servidor ainda não está pronto; aguardando recuperação');
+      showOfflineScreen(window, appUrl);
+      return;
+    }
+    serverLoadTimer = setTimeout(() => {
+      debugLog('servidor não respondeu a tempo');
+      if (!window.isDestroyed()) showOfflineScreen(window, appUrl);
+    }, SERVER_LOAD_TIMEOUT_MS);
+    try {
+      await window.loadURL(appUrl.toString());
+    } catch {
+      if (!window.isDestroyed() && generation === serverLoadGeneration) showOfflineScreen(window, appUrl);
+    }
+  })();
 }
 
 function showOfflineScreen(window: BrowserWindow, appUrl: URL): void {
   clearServerLoadTimer();
-  if (showingOfflineScreen) return;
+  ++serverLoadGeneration;
+  if (showingOfflineScreen || window.isDestroyed()) return;
   showingOfflineScreen = true;
   void window.loadFile(path.join(__dirname, 'suspensao/suspensao.html'));
   serverCheckTimer = setInterval(() => {
-    net
-      .fetch(new URL('/api/health', appUrl).toString(), { cache: 'no-store', signal: AbortSignal.timeout(10_000) })
-      .then((response) => {
-        if (!response.ok || window.isDestroyed()) return;
-        debugLog('servidor voltou');
-        if (serverCheckTimer) clearInterval(serverCheckTimer);
-        serverCheckTimer = null;
-        showingOfflineScreen = false;
-        loadApp(window, appUrl);
-      })
-      .catch(() => {});
+    void isAppServerReady(appUrl).then((ready) => {
+      if (!ready || window.isDestroyed() || !showingOfflineScreen) return;
+      debugLog('servidor voltou');
+      if (serverCheckTimer) clearInterval(serverCheckTimer);
+      serverCheckTimer = null;
+      showingOfflineScreen = false;
+      loadApp(window, appUrl);
+    });
   }, SERVER_CHECK_EVERY_MS);
-  window.once('closed', () => {
-    if (serverCheckTimer) clearInterval(serverCheckTimer);
-    serverCheckTimer = null;
-  });
 }
 
 // Estado da janela (tamanho/posição/maximizado), para reabrir como foi deixado.
@@ -1012,12 +1039,18 @@ function createMainWindow(appUrl: URL): BrowserWindow {
     // quando o servidor responder.
     showOfflineScreen(window, appUrl);
   });
-  window.webContents.on('did-navigate', () => clearServerLoadTimer());
+  window.webContents.on('did-navigate', (_event, url, httpResponseCode) => {
+    if (isAllowedAppUrl(url, appUrl.origin) && httpResponseCode >= 400) {
+      debugLog(`página do servidor retornou HTTP ${httpResponseCode}; aguardando recuperação`);
+      showOfflineScreen(window, appUrl);
+    }
+  });
   window.webContents.on('did-start-loading', () => {
     rendererReady = false;
   });
   window.webContents.on('did-finish-load', () => {
     debugLog('did-finish-load');
+    clearServerLoadTimer();
     if (showingOfflineScreen) return;
     rendererReady = true;
     if (pendingDeepLink) {
@@ -1056,7 +1089,14 @@ function createMainWindow(appUrl: URL): BrowserWindow {
   window.on('session-end', () => {
     isQuitting = true;
   });
-  window.on('closed', () => debugLog('window closed event'));
+  window.on('closed', () => {
+    clearServerLoadTimer();
+    ++serverLoadGeneration;
+    if (serverCheckTimer) clearInterval(serverCheckTimer);
+    serverCheckTimer = null;
+    showingOfflineScreen = false;
+    debugLog('window closed event');
+  });
   // ready-to-show normalmente dispara no primeiro paint; se por algum motivo
   // não disparar (perda do evento, hang de carregamento sem did-fail-load),
   // isso garante que a janela apareça de qualquer forma em vez de ficar
