@@ -13,7 +13,8 @@ jobs:
   app:
     # Standard runners on the public repository only; no paid runner or artifact storage.
     if: github.event.repository.private == false
-    runs-on: ubuntu-latest
+    # The desktop includes a Windows-only native media dependency.
+    runs-on: windows-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -27,6 +28,14 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+  backup-restore:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - run: python3 scripts/pc/test_backup.py
   desktop-startup:
     if: github.event.repository.private == false
