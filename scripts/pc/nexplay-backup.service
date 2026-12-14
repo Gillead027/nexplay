@@ -1,0 +1,12 @@
+[Unit]
+Description=NexPlay online backup with isolated restore verification
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+UMask=0077
+Nice=19
+IOSchedulingClass=idle
+ExecStart=/usr/bin/python3 /opt/nexplay-pc/scripts/pc/backup.py --windows-dir /mnt/c/nexplay-backup/pc
+TimeoutStartSec=20min

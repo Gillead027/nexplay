@@ -43,7 +43,7 @@ export function StatusNotices({
       {connectionText && (
         <div className="floating-notice warn" role="status">
           <span>{connectionText}</span>
-          {connectivity === 'reconnecting' && (
+          {connectivity !== 'offline' && (
             <button type="button" onClick={onRetryConnection}>Tentar agora</button>
           )}
         </div>

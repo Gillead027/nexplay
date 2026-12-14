@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily NexPlay backup on the PC
+
+[Timer]
+OnCalendar=*-*-* 04:17:00 America/Sao_Paulo
+Persistent=true
+Unit=nexplay-backup.service
+
+[Install]
+WantedBy=timers.target
